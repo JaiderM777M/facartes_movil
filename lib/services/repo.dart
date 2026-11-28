@@ -132,9 +132,53 @@ class Repo {
     await refresh();
   }
 
+  static Future<void> registrarVista(Artwork a) async {
+    try {
+      await _sb.from('artwork_views').insert({'artwork_id': a.id});
+    } catch (_) {} // sin internet: se omite
+  }
+
+  /// Conteo por día de los últimos 7 días para una tabla con created_at.
+  static Future<List<int>> serie(String tabla) async {
+    final hoy = DateTime.now();
+    final inicio = DateTime(hoy.year, hoy.month, hoy.day).subtract(const Duration(days: 6));
+    final filas = await _sb
+        .from(tabla)
+        .select('created_at')
+        .gte('created_at', inicio.toUtc().toIso8601String());
+
+    final porDia = <String, int>{};
+    for (final f in filas) {
+      final d = DateTime.parse(f['created_at'] as String).toLocal();
+      final k = d.toIso8601String().substring(0, 10);
+      porDia[k] = (porDia[k] ?? 0) + 1;
+    }
+    return List.generate(7, (i) {
+      final d = inicio.add(Duration(days: i));
+      return porDia[d.toIso8601String().substring(0, 10)] ?? 0;
+    });
+  }
+
+  static Future<Stats> stats() async {
+    final r = await Future.wait([
+      serie('artwork_views'), serie('likes'), serie('saves'),
+    ]);
+    final pagos = await _sb.from('payments').select('tipo, monto');
+    int suma(String t) => pagos
+        .where((p) => p['tipo'] == t)
+        .fold<int>(0, (s, p) => s + (p['monto'] as int));
+    return Stats(r[0], r[1], r[2], suma('venta'), suma('donacion'));
+  }
+
   static Future<void> signOut() async {
     artworks.value = [];
     avatar.value = null;
     await _sb.auth.signOut();
   }
+}
+
+class Stats {
+  final List<int> vistas, likes, favoritos;
+  final int ventas, donaciones;
+  Stats(this.vistas, this.likes, this.favoritos, this.ventas, this.donaciones);
 }

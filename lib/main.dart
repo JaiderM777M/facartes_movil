@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core.dart';
 import 'screens/auth_screen.dart';
 import 'screens/shell.dart';
+import 'services/local_db.dart';
 
 const _url = String.fromEnvironment('SUPABASE_URL');
 const _key = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -24,6 +25,7 @@ Future<void> main() async {
     return;
   }
   await Supabase.initialize(url: _url, anonKey: _key);
+  await LocalDb.cargar();
   runApp(const FacartesApp());
 }
 

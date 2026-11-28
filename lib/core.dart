@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -55,6 +56,21 @@ class Artwork {
 
   bool get mine => userId == Supabase.instance.client.auth.currentUser?.id;
 
+  Map<String, dynamic> toCache() => {
+        'id': id, 'user_id': userId, 'title': title, 'artist': artist, 'dept': dept,
+        'technique': technique, 'year': year, 'size': size, 'desc': desc,
+        'category': category, 'image_url': imageUrl, 'tags': tags, 'likes': likes,
+        'artist_avatar': artistAvatar,
+      };
+
+  factory Artwork.fromCache(Map<String, dynamic> m) => Artwork(
+        id: m['id'], userId: m['user_id'], title: m['title'], artist: m['artist'],
+        dept: m['dept'], technique: m['technique'], year: m['year'], size: m['size'],
+        desc: m['desc'], category: m['category'], imageUrl: m['image_url'],
+        tags: List<String>.from(m['tags']), likes: m['likes'],
+        artistAvatar: m['artist_avatar'] as String?,
+      );
+
   factory Artwork.fromMap(Map<String, dynamic> m, {bool liked = false, bool saved = false}) {
     final p = (m['profiles'] as Map?) ?? {};
     final l = (m['likes'] as List?) ?? [];
@@ -87,11 +103,11 @@ class ArtThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: Image.network(
-          art.imageUrl,
+        child: CachedNetworkImage(
+          imageUrl: art.imageUrl,
           fit: BoxFit.cover, width: double.infinity, height: double.infinity,
-          errorBuilder: (_, __, ___) => _ph(),
-          loadingBuilder: (_, child, p) => p == null ? child : _ph(),
+          placeholder: (_, __) => _ph(),
+          errorWidget: (_, __, ___) => _ph(),
         ),
       );
 }
@@ -107,7 +123,7 @@ class UserAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: radius,
       backgroundColor: const Color(0xFFE3C9B8),
-      backgroundImage: has ? NetworkImage(u) : null,
+      backgroundImage: has ? CachedNetworkImageProvider(u) : null,
       child: has ? null : Icon(Icons.person, color: Colors.white, size: radius * 1.1),
     );
   }

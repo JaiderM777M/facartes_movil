@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core.dart';
+import '../services/local_db.dart';
+import '../services/pagos.dart';
 import '../services/repo.dart';
 
 void openDetail(BuildContext c, Artwork a) =>
@@ -13,6 +15,22 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    LocalDb.guardarVista(widget.a);
+    Repo.registrarVista(widget.a);
+  }
+
+  Future<void> _pagar(Artwork a, String tipo, int monto) async {
+    final m = ScaffoldMessenger.of(context);
+    try {
+      await pagar(a, tipo, monto);
+    } catch (e) {
+      m.showSnackBar(SnackBar(content: Text('No se pudo iniciar el pago: $e')));
+    }
+  }
+
   Future<void> _confirmDelete() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -130,6 +148,24 @@ class _DetailScreenState extends State<DetailScreen> {
                 _row(Icons.straighten, 'Dimensiones', a.size),
               ]),
             ),
+            if (!a.mine) ...[
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _pagar(a, 'venta', 50000),
+                    child: const Text('Comprar'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _pagar(a, 'donacion', 10000),
+                    child: const Text('Donar'),
+                  ),
+                ),
+              ]),
+            ],
           ]),
         ),
       ]),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core.dart';
 import 'detail_screen.dart';
+import 'stats_screen.dart';
+import '../services/local_db.dart';
 import '../services/repo.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -48,19 +50,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<List<Artwork>>(
-        valueListenable: artworks,
-        builder: (context, list, _) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([artworks, LocalDb.vistos]),
+        builder: (context, _) {
+          final list = artworks.value;
           final mine = list.where((a) => a.mine).toList();
-          final shown = tab == 0 ? mine : list.where((a) => a.saved).toList();
+          final shown = tab == 0
+              ? mine
+              : tab == 1
+                  ? list.where((a) => a.saved).toList()
+                  : LocalDb.vistos.value;
           final likes = mine.fold<int>(0, (s, a) => s + a.likes);
           return CustomScrollView(slivers: [
             SliverToBoxAdapter(
               child: Column(children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(onPressed: Repo.signOut, tooltip: 'Cerrar sesión', icon: const Icon(Icons.logout)),
-                ),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  IconButton(
+                    onPressed: () => Navigator.push(
+                        context, MaterialPageRoute(builder: (_) => const StatsScreen())),
+                    tooltip: 'Estadísticas',
+                    icon: const Icon(Icons.bar_chart),
+                  ),
+                  IconButton(onPressed: Repo.signOut, tooltip: 'Cerrar sesión', icon: const Icon(Icons.logout)),
+                ]),
                 GestureDetector(
                   onTap: uploading ? null : _changePhoto,
                   child: Stack(children: [
@@ -94,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 Row(children: [
-                  for (final e in ['Mis obras', 'Guardadas'].asMap().entries)
+                  for (final e in ['Mis obras', 'Guardadas', 'Vistos'].asMap().entries)
                     Expanded(
                       child: InkWell(
                         onTap: () => setState(() => tab = e.key),
