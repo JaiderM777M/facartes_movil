@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
       }),
     });
     const j = await r.json();
-    const url = j.sandbox_init_point ?? j.init_point;
+    const url = j.init_point ?? j.sandbox_init_point;
     if (!url) throw new Error(JSON.stringify(j));
     return json({ url });
   } catch (e) {

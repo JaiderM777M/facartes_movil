@@ -142,10 +142,13 @@ class Repo {
   static Future<List<int>> serie(String tabla) async {
     final hoy = DateTime.now();
     final inicio = DateTime(hoy.year, hoy.month, hoy.day).subtract(const Duration(days: 6));
+    // Solo actividad recibida en MIS obras (de cualquier usuario)
+    final ids = artworks.value.where((a) => a.mine).map((a) => a.id).toList();
+    if (ids.isEmpty) return List.filled(7, 0);
     final filas = await _sb
         .from(tabla)
         .select('created_at')
-        .eq('user_id', uid)
+        .inFilter('artwork_id', ids)
         .gte('created_at', inicio.toUtc().toIso8601String());
 
     final porDia = <String, int>{};
