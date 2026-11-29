@@ -178,3 +178,14 @@ final tabIndex = ValueNotifier<int>(0);
 /// Acción aún no implementada en el prototipo.
 void soon(BuildContext c) => ScaffoldMessenger.of(c)
     .showSnackBar(const SnackBar(content: Text('Próximamente')));
+
+String errorAmable(Object e, String accion, {String? sinConexion}) {
+  final t = e.toString();
+  if (t.contains('SocketException') ||
+      t.contains('Failed host lookup') ||
+      t.contains('ClientException') ||
+      t.contains('TimeoutException')) {
+    return sinConexion ?? 'Sin conexión a internet. Inténtalo de nuevo cuando vuelvas a estar en línea.';
+  }
+  return 'No se pudo $accion. Inténtalo de nuevo.';
+}

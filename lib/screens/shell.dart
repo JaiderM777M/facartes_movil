@@ -19,7 +19,10 @@ class _ShellState extends State<Shell> {
     super.initState();
     Repo.refresh().catchError((e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudieron cargar las obras: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(errorAmable(e, 'cargar las obras',
+              sinConexion: 'Estás sin conexión. Puedes ver las obras que ya abriste en Perfil > Vistos.')),
+        ));
       }
     });
   }

@@ -27,7 +27,7 @@ class _DetailScreenState extends State<DetailScreen> {
     try {
       await pagar(a, tipo, monto);
     } catch (e) {
-      m.showSnackBar(SnackBar(content: Text('No se pudo iniciar el pago: $e')));
+      m.showSnackBar(SnackBar(content: Text(errorAmable(e, 'iniciar el pago', sinConexion: 'Necesitas internet para pagar.'))));
     }
   }
 
@@ -54,7 +54,7 @@ class _DetailScreenState extends State<DetailScreen> {
       nav.pop();
       m.showSnackBar(const SnackBar(content: Text('Obra eliminada')));
     } catch (e) {
-      m.showSnackBar(SnackBar(content: Text('No se pudo eliminar: $e')));
+      m.showSnackBar(SnackBar(content: Text(errorAmable(e, 'eliminar la obra'))));
     }
   }
 

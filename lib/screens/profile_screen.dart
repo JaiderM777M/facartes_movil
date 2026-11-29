@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Repo.updateAvatar(bytes, x.mimeType ?? 'image/jpeg');
       m.showSnackBar(const SnackBar(content: Text('Foto de perfil actualizada')));
     } catch (e) {
-      m.showSnackBar(SnackBar(content: Text('No se pudo actualizar la foto: $e')));
+      m.showSnackBar(SnackBar(content: Text(errorAmable(e, 'actualizar la foto'))));
     }
     if (mounted) setState(() => uploading = false);
   }
