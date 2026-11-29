@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core.dart';
 import 'screens/auth_screen.dart';
@@ -10,6 +13,8 @@ const _key = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // En web (Edge/Chrome) sqflite necesita la versión web.
+  if (kIsWeb) databaseFactory = databaseFactoryFfiWeb;
   if (_url.isEmpty || _key.isEmpty) {
     runApp(const MaterialApp(
       home: Scaffold(
@@ -25,7 +30,9 @@ Future<void> main() async {
     return;
   }
   await Supabase.initialize(url: _url, anonKey: _key);
-  await LocalDb.cargar();
+  try {
+    await LocalDb.cargar();
+  } catch (_) {} // si falla la base local, la app arranca igual
   runApp(const FacartesApp());
 }
 

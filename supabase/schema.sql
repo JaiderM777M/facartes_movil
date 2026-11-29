@@ -68,3 +68,29 @@ insert into storage.buckets (id, name, public) values ('artworks', 'artworks', t
 create policy artworks_img_read on storage.objects for select using (bucket_id = 'artworks');
 create policy artworks_img_upload on storage.objects for insert to authenticated
   with check (bucket_id = 'artworks' and (storage.foldername(name))[1] = auth.uid()::text);
+
+alter table public.likes add column if not exists created_at timestamptz not null default now();
+alter table public.saves add column if not exists created_at timestamptz not null default now();
+
+create table public.artwork_views (
+  id bigint generated always as identity primary key,
+  artwork_id uuid not null references public.artworks(id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table public.payments (
+  id bigint generated always as identity primary key,
+  artwork_id uuid references public.artworks(id) on delete set null,
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  tipo text not null check (tipo in ('venta', 'donacion')),
+  monto int not null,
+  created_at timestamptz not null default now()
+);
+alter table public.artwork_views enable row level security;
+alter table public.payments enable row level security;
+create policy views_read on public.artwork_views for select to authenticated using (true);
+create policy views_insert_own on public.artwork_views for insert to authenticated with check (auth.uid() = user_id);
+create policy payments_read on public.payments for select to authenticated using (true);
+create policy payments_insert_own on public.payments for insert to authenticated with check (auth.uid() = user_id);
+
+ 

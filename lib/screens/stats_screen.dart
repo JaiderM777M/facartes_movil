@@ -28,14 +28,14 @@ class StatsScreen extends StatelessWidget {
             ];
             return ListView(padding: const EdgeInsets.all(16), children: [
               Row(children: [
-                Expanded(child: _total('Ventas', s.ventas)),
+                Expanded(child: _total('Tus compras', s.ventas)),
                 const SizedBox(width: 12),
-                Expanded(child: _total('Donaciones', s.donaciones)),
+                Expanded(child: _total('Tus donaciones', s.donaciones)),
               ]),
               const SizedBox(height: 16),
               Card16(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Últimos 7 días', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const Text('Tu actividad: últimos 7 días', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 220,

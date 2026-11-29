@@ -145,6 +145,7 @@ class Repo {
     final filas = await _sb
         .from(tabla)
         .select('created_at')
+        .eq('user_id', uid)
         .gte('created_at', inicio.toUtc().toIso8601String());
 
     final porDia = <String, int>{};
@@ -163,7 +164,7 @@ class Repo {
     final r = await Future.wait([
       serie('artwork_views'), serie('likes'), serie('saves'),
     ]);
-    final pagos = await _sb.from('payments').select('tipo, monto');
+    final pagos = await _sb.from('payments').select('tipo, monto').eq('user_id', uid);
     int suma(String t) => pagos
         .where((p) => p['tipo'] == t)
         .fold<int>(0, (s, p) => s + (p['monto'] as int));
